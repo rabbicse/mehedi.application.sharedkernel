@@ -1,6 +1,6 @@
 using Mehedi.Application.SharedKernel.Services;
 
-namespace Mehedi.Application.SharedKernel.UnitTests;
+namespace Mehedi.Application.SharedKernel.Tests;
 
 public class EventStoreEventTests
 {

@@ -2,7 +2,7 @@ using Mehedi.Application.SharedKernel.Behaviors;
 using Mehedi.Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace Mehedi.Application.SharedKernel.UnitTests;
+namespace Mehedi.Application.SharedKernel.Tests;
 
 public class LoggingBehaviorTests
 {

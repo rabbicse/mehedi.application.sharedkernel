@@ -1,7 +1,7 @@
 using Mehedi.Application.SharedKernel.Extensions;
 using Mehedi.Application.SharedKernel.Responses;
 
-namespace Mehedi.Application.SharedKernel.UnitTests;
+namespace Mehedi.Application.SharedKernel.Tests;
 
 public class ExtensionsTests
 {

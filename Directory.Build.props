@@ -36,7 +36,9 @@
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- CA1707: underscores in test names; CA1515/CA1812: test types are public/instantiated by frameworks;
-         CA2007: ConfigureAwait is meaningless in tests; CA1062/CA1849/CA1861/CA1822: noise in test code. -->
-    <NoWarn>$(NoWarn);CA1707;CA1515;CA1812;CA2007;CA1062;CA1849;CA1861;CA1822</NoWarn>
+         CA2007: ConfigureAwait is meaningless in tests; CA1062/CA1849/CA1861/CA1822: noise in test code;
+         CA1034/S2094: public nested fixtures (handlers, markers) found by assembly scanning;
+         S2699: tests that assert by awaiting with a timeout. -->
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA1812;CA2007;CA1062;CA1849;CA1861;CA1822;CA1034;S2094;S2699</NoWarn>
   </PropertyGroup>
 </Project>

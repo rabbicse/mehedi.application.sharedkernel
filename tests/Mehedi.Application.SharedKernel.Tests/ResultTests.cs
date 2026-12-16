@@ -2,7 +2,7 @@ using Mehedi.Application.SharedKernel.Enums;
 using Mehedi.Application.SharedKernel.Exceptions;
 using Mehedi.Application.SharedKernel.Responses;
 
-namespace Mehedi.Application.SharedKernel.UnitTests;
+namespace Mehedi.Application.SharedKernel.Tests;
 
 public class ResultTests
 {
