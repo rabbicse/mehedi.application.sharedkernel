@@ -1,29 +1,37 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- TargetFrameworks (net8.0;net10.0), analyzers and version come from Directory.Build.props;
+       package versions from Directory.Packages.props. One pack produces lib/net8.0 and lib/net10.0. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <Version>1.0.19</Version>
-    <Authors>Md Mehedi Hasan</Authors>
-    <Description>Some useful base classes and interfaces, mainly used with the Application layer inside CleanArchitecture template. </Description>
+    <RootNamespace>Mehedi.Application.SharedKernel</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <PackageId>Mehedi.Application.SharedKernel</PackageId>
+    <Description>Reusable base classes and interfaces for the Application layer in Clean Architecture / CQRS: result pattern, paging, read/write persistence contracts, event store and cache abstractions, and Mehedi.Mediator pipeline behaviors. Supports .NET 8 and .NET 10.</Description>
+    <PackageTags>clean-architecture;cqrs;shared-kernel;result-pattern;application-layer;mediator;event-sourcing</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/rabbicse/mehedi.application.sharedkernel</RepositoryUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\README.md">
-      <Pack>True</Pack>
-      <PackagePath>\</PackagePath>
-    </None>
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MediatR" Version="12.5.0" />
-    <PackageReference Include="Mehedi.Core.SharedKernel" Version="1.0.7" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Mehedi.Core.SharedKernel" />
+    <PackageReference Include="Mehedi.Mediator" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Mehedi.Application.SharedKernel.UnitTests" />
   </ItemGroup>
 
 </Project>

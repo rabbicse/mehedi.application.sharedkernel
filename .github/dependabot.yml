@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      test-and-tooling:
+        patterns: [ "*" ]
+        exclude-patterns:
+          - Microsoft.Extensions.Logging.Abstractions
+          - Newtonsoft.Json
+          - Mehedi.*
+    ignore:
+      # The library deliberately depends on the lowest supported versions, so it never forces consumers to upgrade.
+      - dependency-name: Microsoft.Extensions.Logging.Abstractions
+      - dependency-name: Newtonsoft.Json
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

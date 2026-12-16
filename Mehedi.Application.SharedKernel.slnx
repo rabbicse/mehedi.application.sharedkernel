@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mehedi.Application.SharedKernel/Mehedi.Application.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mehedi.Application.SharedKernel.UnitTests/Mehedi.Application.SharedKernel.UnitTests.csproj" />
+  </Folder>
+</Solution>

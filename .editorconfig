@@ -1,0 +1,30 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,xml,json,yml,yaml,slnx}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_qualification_for_field = false:suggestion
+csharp_prefer_braces = when_multiline:suggestion
+
+# Rules below are switched off only where obeying them would break the published public API.
+# Result<T>.Success(...)/Error(...)/NotFound(...) are static factories on the generic type by design (result pattern).
+dotnet_diagnostic.CA1000.severity = none
+# Result<T> converts implicitly to and from T and Result; named alternatives would only duplicate the factories.
+dotnet_diagnostic.CA2225.severity = none
+# Result<T>.Value and IResult.GetValue() are both public contract: GetValue() is the untyped view of Value.
+dotnet_diagnostic.CA1721.severity = none
+# ValidationException is a validation-error DTO, not a System.Exception; renaming it would break every consumer.
+dotnet_diagnostic.S2166.severity = none
+dotnet_diagnostic.CA1711.severity = none
+# IResponse is an intentional empty marker interface that consumers already implement.
+dotnet_diagnostic.CA1040.severity = none

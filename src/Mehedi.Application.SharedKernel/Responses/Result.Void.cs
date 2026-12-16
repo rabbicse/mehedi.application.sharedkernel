@@ -29,20 +29,10 @@ public class Result : Result<Result>
     }
 
     /// <summary>
-    /// Represents a successful operation without return type
-    /// </summary>
-    /// <param name="successMessage">Sets the SuccessMessage property</param>
-    /// <returns>A Result></returns>
-    public static Result SuccessWithMessage(string successMessage)
-    {
-        return new Result() { SuccessMessage = successMessage };
-    }
-
-    /// <summary>
     /// Represents a successful operation and accepts a values as the result of the operation
     /// </summary>
     /// <param name="value">Sets the Value property</param>
-    /// <returns>A Result<typeparamref name="T"/></returns>
+    /// <returns>A Result&lt;<typeparamref name="T"/>&gt;</returns>
     public static Result<T> Success<T>(T value)
     {
         return new Result<T>(value);
@@ -54,10 +44,20 @@ public class Result : Result<Result>
     /// </summary>
     /// <param name="value">Sets the Value property</param>
     /// <param name="successMessage">Sets the SuccessMessage property</param>
-    /// <returns>A Result<typeparamref name="T"/></returns>
+    /// <returns>A Result&lt;<typeparamref name="T"/>&gt;</returns>
     public static Result<T> Success<T>(T value, string successMessage)
     {
         return new Result<T>(value, successMessage);
+    }
+
+    /// <summary>
+    /// Represents a successful operation without return type
+    /// </summary>
+    /// <param name="successMessage">Sets the SuccessMessage property</param>
+    /// <returns>A Result</returns>
+    public static Result SuccessWithMessage(string successMessage)
+    {
+        return new Result() { SuccessMessage = successMessage };
     }
 
     /// <summary>
@@ -163,7 +163,7 @@ public class Result : Result<Result>
     /// such as an edit conflict between multiple concurrent updates.
     /// See also HTTP 409 Conflict: https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#4xx_client_errors
     /// </summary>
-    /// <returns>A Result<typeparamref name="T"/></returns>
+    /// <returns>A Result</returns>
     public new static Result Conflict()
     {
         return new Result(ResultStatus.Conflict);
@@ -176,7 +176,7 @@ public class Result : Result<Result>
     /// See also HTTP 409 Conflict: https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#4xx_client_errors
     /// </summary>
     /// <param name="errorMessages">A list of string error messages.</param>
-    /// <returns>A Result<typeparamref name="T"/></returns>
+    /// <returns>A Result</returns>
     public new static Result Conflict(params string[] errorMessages)
     {
         return new Result(ResultStatus.Conflict) { Errors = errorMessages };
@@ -194,6 +194,7 @@ public class Result : Result<Result>
         return new Result(ResultStatus.Unavailable) { Errors = errorMessages };
     }
 
+    /// <summary>
     /// Represents a critical error that occurred during the execution of the service.
     /// Everything provided by the user was valid, but the service was unable to complete due to an exception.
     /// See also HTTP 500 Internal Server Error: https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#5xx_server_errors

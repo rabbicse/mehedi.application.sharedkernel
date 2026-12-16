@@ -1,54 +1,86 @@
-name: publish Mehedi.Application.SharedKernel to nuget
+name: Publish to NuGet
+
+# Push a tag such as v2.0.0 to release. The version comes from the tag; nothing is committed back to the repo.
+#   git tag v2.0.0 && git push origin v2.0.0          -> stable release
+#   git tag v2.1.0-rc.1 && git push origin v2.1.0-rc.1 -> pre-release
 on:
-  workflow_dispatch:
   push:
-    branches: 
-      - master
-    paths:
-      - 'src/Mehedi.Application.SharedKernel/**'
-      
+    tags: [ 'v*.*.*' ]
+
+permissions:
+  contents: write   # create the GitHub release
+  id-token: write   # OIDC token for NuGet trusted publishing
+
 jobs:
   publish:
-    name: list on nuget
+    name: Test, pack and publish
     runs-on: ubuntu-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      PROJECT: src/Mehedi.Application.SharedKernel/Mehedi.Application.SharedKernel.csproj
+
     steps:
-      - uses: actions/checkout@v2.3.4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      # Required for a specific dotnet version that doesn't come with ubuntu-latest / windows-latest
-      # Visit bit.ly/2synnZl to see the list of SDKs that are pre-installed with ubuntu-latest / windows-latest
-      - name: Setup dotnet
-        uses: actions/setup-dotnet@v1
+      - name: Setup .NET 8 and 10
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
-      # Increment the version
-      - name: Bump build version
-        id: bump
-        uses: vers-one/dotnet-project-version-updater@v1.6
+      - name: Version from tag
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag $GITHUB_REF_NAME is not a semantic version (vMAJOR.MINOR.PATCH[-prerelease])." >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Restore
+        run: dotnet restore Mehedi.Application.SharedKernel.slnx
+
+      - name: Build
+        run: dotnet build Mehedi.Application.SharedKernel.slnx --configuration Release --no-restore -p:Version=$VERSION
+
+      - name: Unit tests (net8.0 + net10.0)
+        run: dotnet test Mehedi.Application.SharedKernel.slnx --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack $PROJECT --configuration Release --no-build -o artifacts -p:Version=$VERSION
+
+      - name: Verify package
+        run: |
+          PKG="artifacts/Mehedi.Application.SharedKernel.$VERSION.nupkg"
+          unzip -l "$PKG" | grep -q 'lib/net8.0/Mehedi.Application.SharedKernel.dll'
+          unzip -l "$PKG" | grep -q 'lib/net10.0/Mehedi.Application.SharedKernel.dll'
+          if unzip -p "$PKG" '*.nuspec' | grep -qi 'id="MediatR"'; then
+            echo "The package must not depend on MediatR." >&2
+            exit 1
+          fi
+
+      # Trusted publishing: exchanges the job's OIDC token for a short-lived NuGet API key.
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@v1
         with:
-          file: "src/Mehedi.Application.SharedKernel/Mehedi.Application.SharedKernel.csproj"
-          version: bump-build
+          user: rabbicse
 
-      - run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git config --global credential.helper store
+      # Pushing the .nupkg also pushes the matching .snupkg to the symbol server.
+      - name: Push to NuGet
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
 
-          git pull
-          git add .
-          git commit -m "Bump project version to ${{ steps.bump.outputs.newVersion }}"
-          git push 
-      
-      # Publish
-      - name: publish on version change
-        id: publish_nuget
-        uses: brandedoutcast/publish-nuget@v2
-        with:
-          PROJECT_FILE_PATH: src/Mehedi.Application.SharedKernel/Mehedi.Application.SharedKernel.csproj # Relative to repository root
-          BUILD_CONFIGURATION: Release
-          # VERSION_FILE_PATH: Directory.Build.props # Filepath with version info, relative to repository root. Defaults to project file
-          VERSION_REGEX: <Version>(.*)<\/Version> # Regex pattern to extract version info in a capturing group
-          TAG_COMMIT: true # Flag to enable / disable git tagging
-          TAG_FORMAT: v* # Format of the git tag, [*] gets replaced with version
-          NUGET_KEY: ${{secrets.NUGET_API_KEY}} # nuget.org API key
-        continue-on-error: true
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=""
+          if [[ "$VERSION" == *-* ]]; then PRERELEASE="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" --generate-notes $PRERELEASE

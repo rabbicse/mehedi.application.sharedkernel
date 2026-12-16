@@ -15,6 +15,8 @@ public static class AssemblyExtensions
     /// <returns>An enumerable collection of types that implement or inherit from the specified interface or base class.</returns>
     public static IEnumerable<Type> GetAllTypesOf<TInterface>(this Assembly assembly)
     {
+        ArgumentNullException.ThrowIfNull(assembly);
+
         var isAssignableToTInterface = typeof(TInterface).IsAssignableFrom;
         return assembly
             .GetTypes()

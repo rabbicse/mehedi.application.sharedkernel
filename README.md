@@ -1,31 +1,39 @@
-[![Nuget](https://img.shields.io/nuget/v/Mehedi.Application.SharedKernel)](https://www.nuget.org/packages/Mehedi.Application.SharedKernel/)
+﻿[![Nuget](https://img.shields.io/nuget/v/Mehedi.Application.SharedKernel)](https://www.nuget.org/packages/Mehedi.Application.SharedKernel/)
 [![Nuget](https://img.shields.io/nuget/dt/Mehedi.Application.SharedKernel)](https://www.nuget.org/packages/Mehedi.Application.SharedKernel/)
 
 # Mehedi.Application.SharedKernel
 Some useful base classes and interfaces, mainly used with the Application layer inside CleanArchitecture template. Also, a template to make your own Application layer SharedKernel nuget package.
 
 ## Technologies
-- .NET Core 8
+- .NET 8 and .NET 10 (multi-targeted)
 - C#
-- MediatR
+- Mehedi.Mediator
 - xUnit
 
 ## Prerequisites
-- MediatR (>= 12.2.0)
-- Microsoft.Extensions.Configuration.Abstractions (>= 8.0.0)
-- Microsoft.Extensions.Logging (>= 8.0.0)
+- Mehedi.Mediator (>= 1.0.0)
+- Microsoft.Extensions.Logging.Abstractions (>= 8.0.3)
 - Newtonsoft.Json (>= 13.0.3)
-- Mehedi.Core.SharedKernel (>= 1.0.0)
+- Mehedi.Core.SharedKernel (>= 2.0.0)
+
+## Build and test
+```
+dotnet build Mehedi.Application.SharedKernel.slnx -c Release
+dotnet test Mehedi.Application.SharedKernel.slnx -c Release
+```
+The build runs the .NET analyzers and SonarAnalyzer (SonarQube C# rules); any warning fails it.
 
 ## Packaging
-To pack nuget package write the following command
 ```
-dotnet pack
+dotnet pack src/Mehedi.Application.SharedKernel -c Release -o artifacts
 ```
+One package contains both `lib/net8.0` and `lib/net10.0`.
 
-To publish package of Mehedi.Application.SharedKernel.1.0.0.nupkg write the following command
+## Releasing
+Push a version tag; the `Publish to NuGet` workflow tests, packs and publishes that version:
 ```
-dotnet nuget push .\bin\Release\Mehedi.Application.SharedKernel.1.0.0.nupkg --api-key <api-key> --source https://api.nuget.org/v3/index.json
+git tag v2.0.0
+git push origin v2.0.0
 ```
 
 ## References
